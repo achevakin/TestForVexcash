@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Nodes;
 
-namespace Domain.Sms.Application.Services.Models.Output;
+namespace Domain.Sms.Domain.SmsSending.Models.Output;
 
 internal record struct SmsSendingOutput
 {
