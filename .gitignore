@@ -38,6 +38,7 @@ ScaffoldingReadMe.txt
 
 # dotenv environment variables file
 .env
+appsettings.Development.json
 
 # Others
 ~$*
@@ -55,3 +56,10 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# VS Code C# Dev Tools - Auto-generated runners
+.vscodecsdt/Runners/
+
+# Visual Studio
+.vs/
+*.csproj.user
