@@ -2,8 +2,8 @@ using Domain.Customer.Application.Models.Output;
 using Domain.Customer.Application.UseCases.Interfaces;
 using Domain.SharedKernel.ValueObjects;
 using Domain.Sms.Application.Models.Output;
-using Domain.Sms.Domain.SmsSending.Enums;
 using Domain.Sms.Domain.SmsSending.Managers.Interfaces;
+using Domain.Sms.Domain.SmsSending.Rules.Interfaces;
 using Domain.Sms.Domain.Templates.Constants;
 using Domain.Sms.Domain.Templates.Repositories.Interfaces;
 using Domain.Sms.Domain.Templates.ValueObjects;
@@ -16,16 +16,19 @@ internal class SmsSendingUseCaseManager
     private readonly ICustomerGettingUseCaseManager _customerGettingUseCaseManager;
     private readonly ISmsTemplateRepository _smsTemplateRepository;
     private readonly ISmsSendingManager _smsSendingManager;
+    private readonly ISmsRules _smsRules;
 
     public SmsSendingUseCaseManager(
         ICustomerGettingUseCaseManager customerGettingUseCaseManager,
         ISmsTemplateRepository smsTemplateRepository,
-        ISmsSendingManager smsSendingManager
+        ISmsSendingManager smsSendingManager,
+        ISmsRules smsRules
         )
     {
         _customerGettingUseCaseManager = customerGettingUseCaseManager;
         _smsTemplateRepository = smsTemplateRepository;
         _smsSendingManager = smsSendingManager;
+        _smsRules = smsRules;
     }
 
     /// <inheritdoc />
@@ -40,7 +43,8 @@ internal class SmsSendingUseCaseManager
         var templateValuesDict = GetPlaceholderValues(customerInfo);
         var sms = await _smsSendingManager.SendSmsByTemplateAsync(template, templateValuesDict);
 
-        if (sms.Status < SmsStatus.Sended)
+        var isSended = _smsRules.IsSended(sms);
+        if (isSended is false)
         {
             return new SmsSendingByCreditNumberOutput
             {

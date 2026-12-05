@@ -1,8 +1,4 @@
 <Solution>
-  <Folder Name="/.vscodecsdt/" />
-  <Folder Name="/.vscodecsdt/Runners/">
-    <Project Path=".vscodecsdt/Runners/ApiRunner/ApiRunner.csproj" />
-  </Folder>
   <Project Path="Api/Api.csproj" />
   <Project Path="Domain/Domain.csproj" />
 </Solution>
