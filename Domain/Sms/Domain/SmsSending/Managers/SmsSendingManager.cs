@@ -1,5 +1,4 @@
-﻿using Domain.Sms.Domain.SmsSending.Enums;
-using Domain.Sms.Domain.SmsSending.Managers.Interfaces;
+﻿using Domain.Sms.Domain.SmsSending.Managers.Interfaces;
 using Domain.Sms.Domain.SmsSending.Models;
 using Domain.Sms.Domain.SmsSending.Repositories;
 using Domain.Sms.Domain.SmsSending.Services;
@@ -37,48 +36,27 @@ internal class SmsSendingManager : ISmsSendingManager
 
         var text = await _smsTemplateRanderingManager.RenderTemplateAsync(template, placeholderValuesDict);
 
-        var sms = new SmsModel
-        {
-            Id = Guid.CreateVersion7(),
-            Status = SmsStatus.Sending,
-            StatusChangedDateUtc = DateTime.UtcNow,
-            Recipient = recipient,
-            TemplateId = template.Id,
-            Text = text,
-            ProviderDataJson = null,
-            ProviderName = _smsSender.Name,
-            ProviderSmsId = null,
-            ProviderErrorCode = null,
-            ProviderErrorMessage = null,
-        };
+        var sms = SmsModel.Create(recipient, template.Id, text, _smsSender.Name);
         await _smsRepository.AddAsync(sms);
 
         // TODO: обрабобтку токена отмены от реста
         var sendingOutput = await _smsSender.SendAsync(sms);
         if (sendingOutput.IsProviderAccepted is false)
         {
-            sms = sms with
-            {
-                Status = SmsStatus.SendingError,
-                StatusChangedDateUtc = DateTime.UtcNow,
-                ProviderErrorCode = sendingOutput.ProviderErrorCode,
-                ProviderErrorMessage = sendingOutput.ProviderErrorDescription,
-                ProviderSmsId = sendingOutput.ProviderSmsId,
-                ProviderDataJson = sendingOutput.ProviderDataJson,
-                ProviderName = _smsSender.Name,
-            };
+            sms = sms.ChangeToSendingError(
+                sendingOutput.ProviderErrorCode,
+                sendingOutput.ProviderErrorDescription,
+                sendingOutput.ProviderSmsId,
+                sendingOutput.ProviderDataJson
+            );
             await _smsRepository.SaveAsync(sms);
             return sms;
         }
 
-        sms = sms with
-        {
-            Status = SmsStatus.Sended,
-            StatusChangedDateUtc = DateTime.UtcNow,
-            ProviderSmsId = sendingOutput.ProviderSmsId,
-            ProviderDataJson = sendingOutput.ProviderDataJson,
-            ProviderName = _smsSender.Name,
-        };
+        sms = sms.ChangeToSended(
+            sendingOutput.ProviderSmsId,
+            sendingOutput.ProviderDataJson
+        );
         await _smsRepository.SaveAsync(sms);
         return sms;
     }
