@@ -4,6 +4,7 @@ using Domain.SharedKernel.ValueObjects;
 using Domain.Sms.Application.Models.Output;
 using Domain.Sms.Domain.SmsSending.Managers.Interfaces;
 using Domain.Sms.Domain.SmsSending.Rules.Interfaces;
+using Domain.Sms.Domain.SmsSending.ValueObjects;
 using Domain.Sms.Domain.Templates.Constants;
 using Domain.Sms.Domain.Templates.Repositories.Interfaces;
 using Domain.Sms.Domain.Templates.ValueObjects;
@@ -41,7 +42,12 @@ internal class SmsSendingUseCaseManager
         var customerInfo = await _customerGettingUseCaseManager.GetCustomerInfoByCreditNumber(creditNumber);
         var template = await _smsTemplateRepository.GetTemplateByAliasAsync(templateAlias);
         var templateValuesDict = GetPlaceholderValues(customerInfo);
-        var sms = await _smsSendingManager.SendSmsByTemplateAsync(template, templateValuesDict);
+        var recipient = new SmsRecipient
+        {
+            Id = customerInfo.Id,
+            Phone = customerInfo.Phone,
+        };
+        var sms = await _smsSendingManager.SendSmsByTemplateAsync(recipient, template, templateValuesDict);
 
         var isSended = _smsRules.IsSended(sms);
         if (isSended is false)

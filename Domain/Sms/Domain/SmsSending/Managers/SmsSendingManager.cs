@@ -46,7 +46,7 @@ internal class SmsSendingManager : ISmsSendingManager
             TemplateId = template.Id,
             Text = text,
             ProviderDataJson = null,
-            ProviderName = null,
+            ProviderName = _smsSender.Name,
             ProviderSmsId = null,
             ProviderErrorCode = null,
             ProviderErrorMessage = null,
