@@ -40,6 +40,10 @@ ScaffoldingReadMe.txt
 .env
 appsettings.Development.json
 
+# Local SQLite database
+testforvexcash.db
+testforvexcash.db-*
+
 # Others
 ~$*
 *~

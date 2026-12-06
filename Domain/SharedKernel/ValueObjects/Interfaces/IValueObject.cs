@@ -1,6 +1,10 @@
 ﻿namespace Domain.SharedKernel.ValueObjects.Interfaces;
 
-internal interface IValueObject<T>
+/// <summary>
+/// Represents a value with domain validation rules.
+/// </summary>
+/// <typeparam name="T">The type of the underlying value.</typeparam>
+public interface IValueObject<T>
 {
     /// <summary>
     /// Value

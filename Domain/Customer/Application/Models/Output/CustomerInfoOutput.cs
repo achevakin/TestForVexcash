@@ -8,7 +8,7 @@ namespace Domain.Customer.Application.Models.Output;
 public record struct CustomerInfoOutput
 {
     /// <summary>
-    /// Number of credit
+    /// The customer identifier.
     /// </summary>
     public required Guid Id { get; init; }
 
@@ -33,7 +33,7 @@ public record struct CustomerInfoOutput
     public required decimal Amount { get; init; }
 
     /// <summary>
-    /// Due date of credit on UTC
+    /// The credit due date.
     /// </summary>
     public required DateOnly DueDate { get; init; }
 }

@@ -2,11 +2,18 @@
 
 namespace Domain.SharedKernel.ValueObjects.Base;
 
+/// <summary>
+/// Base type for value objects backed by a string.
+/// </summary>
 public abstract record class StringValueObject : IValueObject<string>
 {
     /// <inheritdoc />
     public string Value { get; }
 
+    /// <summary>
+    /// Initializes the value object with its underlying string.
+    /// </summary>
+    /// <param name="value">The underlying string.</param>
     public StringValueObject(string value)
     {
         Value = value;

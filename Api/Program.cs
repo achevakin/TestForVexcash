@@ -1,21 +1,18 @@
+using Api;
+using Api.Database;
+using Api.OpenApi;
 using Domain;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-
 builder.Services.AddDomainServices();
-
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddApiServices();
 
 var app = builder.Build();
-
-app.MapOpenApi();
+await app.ApplyDatabaseMigrationsAsync();
 
 app.UseHttpsRedirection();
+app.UseApiDocumentation();
 
 app.MapControllers();
 
