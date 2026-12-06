@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace Domain.Sms.Domain.SmsSending.Models;
 
-internal record class SmsModel
+public record class SmsModel
 {
     /// <summary>
     /// Our surrgate ID

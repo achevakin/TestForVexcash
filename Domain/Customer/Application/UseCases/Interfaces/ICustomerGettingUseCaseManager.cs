@@ -6,7 +6,7 @@ namespace Domain.Customer.Application.UseCases.Interfaces;
 /// <summary>
 /// Use case manager for getting information about customer
 /// </summary>
-internal interface ICustomerGettingUseCaseManager
+public interface ICustomerGettingUseCaseManager
 {
     /// <summary>
     /// Get customer information by number of credit

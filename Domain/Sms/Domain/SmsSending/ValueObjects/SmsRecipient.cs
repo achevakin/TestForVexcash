@@ -1,6 +1,6 @@
 ﻿namespace Domain.Sms.Domain.SmsSending.ValueObjects;
 
-internal record struct SmsRecipient
+public record struct SmsRecipient
 {
     /// <summary>
     /// ID of recipient

@@ -3,7 +3,7 @@
 /// <summary>
 /// Stateses of working with SMS
 /// </summary>
-internal enum SmsStatus
+public enum SmsStatus
 {
     /// <summary>
     /// Default value

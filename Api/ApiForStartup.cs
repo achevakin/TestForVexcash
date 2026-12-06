@@ -23,6 +23,7 @@ internal static class ApiForStartup
         services.AddApiOpenApi();
         services.AddScoped<ICustomerApiUseCaseManager, CustomerApiUseCaseManager>();
         services.AddScoped<ISmsTemplateApiUseCaseManager, SmsTemplateApiUseCaseManager>();
+        services.AddScoped<ISmsHistoryApiUseCaseManager, SmsHistoryApiUseCaseManager>();
         return services;
     }
 }
