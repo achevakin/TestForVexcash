@@ -71,9 +71,7 @@ internal sealed class CustomerUseCaseManager : ICustomerUseCaseManager, ICustome
     public async Task<CustomerInfoOutput> GetCustomerInfoByCreditNumber(CreditNumber creditNumber)
     {
         var customer = await _customerRepository.GetByCreditNumberAsync(creditNumber, CancellationToken.None);
-        return customer is null
-            ? throw new KeyNotFoundException("Customer with the given credit number was not found.")
-            : ToOutput(customer);
+        return ToOutput(customer);
     }
 
     /// <summary>

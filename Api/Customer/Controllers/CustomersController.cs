@@ -1,5 +1,5 @@
 using Api.Customer.Models;
-using Api.Customer.UseCases;
+using Api.Customer.UseCases.Interfaces;
 using Domain.Customer.Application.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,13 +14,13 @@ public sealed class CustomersController : ControllerBase
 {
     private const string CustomerByIdRoute = "CustomerById";
 
-    private readonly CustomerApiUseCaseManager _customerUseCaseManager;
+    private readonly ICustomerApiUseCaseManager _customerUseCaseManager;
 
     /// <summary>
     /// Initializes the controller with the customer API use cases.
     /// </summary>
     /// <param name="customerUseCaseManager">The API use case manager.</param>
-    public CustomersController(CustomerApiUseCaseManager customerUseCaseManager)
+    public CustomersController(ICustomerApiUseCaseManager customerUseCaseManager)
     {
         _customerUseCaseManager = customerUseCaseManager;
     }

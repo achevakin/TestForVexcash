@@ -40,7 +40,7 @@ internal class SmsSendingUseCaseManager
         // TODO: проверка входных параметров, думаю через экспешнен
 
         var customerInfo = await _customerGettingUseCaseManager.GetCustomerInfoByCreditNumber(creditNumber);
-        var template = await _smsTemplateRepository.GetTemplateByAliasAsync(templateAlias);
+        var template = await _smsTemplateRepository.GetByAliasAsync(templateAlias, CancellationToken.None);
         var templateValuesDict = GetPlaceholderValues(customerInfo);
         var recipient = new SmsRecipient
         {

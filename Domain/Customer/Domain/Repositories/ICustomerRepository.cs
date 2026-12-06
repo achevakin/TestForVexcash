@@ -24,12 +24,13 @@ internal interface ICustomerRepository
     Task<IReadOnlyList<CustomerModel>> GetAllAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Finds a customer by credit number.
+    /// Gets a customer by credit number.
     /// </summary>
     /// <param name="creditNumber">The credit number to look up.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The customer or <see langword="null"/> when no match exists.</returns>
-    Task<CustomerModel?> GetByCreditNumberAsync(CreditNumber creditNumber, CancellationToken cancellationToken);
+    /// <returns>The customer associated with the credit number.</returns>
+    /// <exception cref="KeyNotFoundException">There is no customer with the given credit number.</exception>
+    Task<CustomerModel> GetByCreditNumberAsync(CreditNumber creditNumber, CancellationToken cancellationToken);
 
     /// <summary>
     /// Removes a stored customer by identifier.

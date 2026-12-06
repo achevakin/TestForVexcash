@@ -3,6 +3,7 @@ using Dapper;
 using Domain.Infrastructure.Dapper.TypeHandlers;
 using Domain.Infrastructure.Database;
 using Domain.SharedKernel.ValueObjects;
+using Domain.Sms.Domain.Templates.ValueObjects;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -24,6 +25,7 @@ internal static class DapperForStartup
             static value => value.ToString(CultureInfo.InvariantCulture),
             static text => decimal.Parse(text, CultureInfo.InvariantCulture));
         SqlMapper.AddTypeHandler(new ValueObjectTypeHandler<CreditNumber, string>(static value => new CreditNumber(value)));
+        SqlMapper.AddTypeHandler(new ValueObjectTypeHandler<SmsTemplateAlias, string>(static value => new SmsTemplateAlias(value)));
     }
 
     /// <summary>

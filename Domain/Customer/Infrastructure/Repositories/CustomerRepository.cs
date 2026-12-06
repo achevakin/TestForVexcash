@@ -56,7 +56,7 @@ internal sealed class CustomerRepository : ICustomerRepository
     }
 
     /// <inheritdoc />
-    public async Task<CustomerModel?> GetByCreditNumberAsync(CreditNumber creditNumber, CancellationToken cancellationToken)
+    public async Task<CustomerModel> GetByCreditNumberAsync(CreditNumber creditNumber, CancellationToken cancellationToken)
     {
         const string sql = SelectCustomerSql + "\nWHERE credit_number = @CreditNumber;";
 
@@ -64,7 +64,9 @@ internal sealed class CustomerRepository : ICustomerRepository
         cancellationToken.ThrowIfCancellationRequested();
         var row = await connection.QuerySingleOrDefaultAsync<CustomerRow>(sql, new { CreditNumber = creditNumber });
 
-        return row?.ToDomain();
+        return row is null
+            ? throw new KeyNotFoundException("Customer with the given credit number was not found.")
+            : row.ToDomain();
     }
 
     /// <inheritdoc />

@@ -1,5 +1,5 @@
 using Api.Customer.Models;
-using Domain.Customer.Application.Exceptions;
+using Api.Customer.UseCases.Interfaces;
 using Domain.Customer.Application.Models.Input;
 using Domain.Customer.Application.Models.Output;
 using Domain.Customer.Application.UseCases.Interfaces;
@@ -9,7 +9,7 @@ namespace Api.Customer.UseCases;
 /// <summary>
 /// Maps customer HTTP contracts to the customer application use cases.
 /// </summary>
-public sealed class CustomerApiUseCaseManager
+public sealed class CustomerApiUseCaseManager : ICustomerApiUseCaseManager
 {
     private readonly ICustomerUseCaseManager _customerUseCaseManager;
 
@@ -22,13 +22,7 @@ public sealed class CustomerApiUseCaseManager
         _customerUseCaseManager = customerUseCaseManager;
     }
 
-    /// <summary>
-    /// Creates a customer from the request.
-    /// </summary>
-    /// <param name="request">The details of the new customer.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The created customer.</returns>
-    /// <exception cref="CustomerCreditNumberAlreadyExistsException">The credit number already exists.</exception>
+    /// <inheritdoc />
     public async Task<CustomerResponse> CreateAsync(CreateCustomerRequest request, CancellationToken cancellationToken)
     {
         var input = new CustomerCreationInput(
@@ -42,11 +36,7 @@ public sealed class CustomerApiUseCaseManager
         return ToResponse(customer);
     }
 
-    /// <summary>
-    /// Gets all customers.
-    /// </summary>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The response containing the customer list.</returns>
+    /// <inheritdoc />
     public async Task<CustomerListResponse> GetAllAsync(CancellationToken cancellationToken)
     {
         var customerList = await _customerUseCaseManager.GetAllAsync(cancellationToken);
@@ -56,12 +46,7 @@ public sealed class CustomerApiUseCaseManager
         };
     }
 
-    /// <summary>
-    /// Deletes a customer by identifier.
-    /// </summary>
-    /// <param name="id">The customer identifier.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns><see langword="true"/> if a customer was deleted.</returns>
+    /// <inheritdoc />
     public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         return _customerUseCaseManager.DeleteAsync(id, cancellationToken);

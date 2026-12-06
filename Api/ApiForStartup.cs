@@ -1,6 +1,9 @@
 using Api.Customer.UseCases;
+using Api.Customer.UseCases.Interfaces;
 using Api.OpenApi;
 using Api.Serialization;
+using Api.Sms.UseCases;
+using Api.Sms.UseCases.Interfaces;
 
 namespace Api;
 
@@ -18,7 +21,8 @@ internal static class ApiForStartup
     {
         services.AddControllers().AddApiSerialization();
         services.AddApiOpenApi();
-        services.AddScoped<CustomerApiUseCaseManager>();
+        services.AddScoped<ICustomerApiUseCaseManager, CustomerApiUseCaseManager>();
+        services.AddScoped<ISmsTemplateApiUseCaseManager, SmsTemplateApiUseCaseManager>();
         return services;
     }
 }
