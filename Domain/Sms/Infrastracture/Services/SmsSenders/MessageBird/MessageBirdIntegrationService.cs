@@ -16,7 +16,7 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
 
     private const string MessagesUrl = "https://rest.messagebird.com/messages";
     private const string AuthorizationScheme = "AccessKey";
-    private const string AccessKey = "";
+    internal const string AccessKey = "";
     private const string JsonMediaType = "application/json";
     private const int MaxRecipientCount = 50;
     private const int MaxPhoneNumberDigits = 15;

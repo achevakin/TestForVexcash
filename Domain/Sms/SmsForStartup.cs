@@ -1,9 +1,14 @@
 ﻿using Domain.Infrastructure.Migrations;
 using Domain.Sms.Application.UseCases.Interfaces;
 using Domain.Sms.Application.UseCases.Realizations;
+using Domain.Sms.Domain.SmsSending.Managers;
+using Domain.Sms.Domain.SmsSending.Managers.Interfaces;
+using Domain.Sms.Domain.SmsSending.Repositories;
 using Domain.Sms.Domain.SmsSending.Rules;
 using Domain.Sms.Domain.SmsSending.Rules.Interfaces;
 using Domain.Sms.Domain.SmsSending.Services;
+using Domain.Sms.Domain.Templates.Managers;
+using Domain.Sms.Domain.Templates.Managers.Interfaces;
 using Domain.Sms.Domain.Templates.Repositories.Interfaces;
 using Domain.Sms.Infrastracture.Migrations;
 using Domain.Sms.Infrastracture.Repositories;
@@ -29,8 +34,13 @@ internal static class SmsForStartup
     public static IServiceCollection AddDomainSmsServices(this IServiceCollection services)
     {
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDatabaseMigration, CreateSmsTemplatesMigration>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDatabaseMigration, CreateSmsMigration>());
         services.TryAddScoped<ISmsTemplateRepository, SmsTemplateRepository>();
+        services.TryAddScoped<ISmsRepository, SmsRepository>();
         services.TryAddScoped<ISmsTemplateUseCaseManager, SmsTemplateUseCaseManager>();
+        services.TryAddScoped<ISmsSendingUseCaseManager, SmsSendingUseCaseManager>();
+        services.TryAddScoped<ISmsSendingManager, SmsSendingManager>();
+        services.TryAddScoped<ISmsTemplateRanderingManager, SmsTemplateRenderingManager>();
         services.TryAddScoped<ISmsRules, SmsRules>();
 
         // infra

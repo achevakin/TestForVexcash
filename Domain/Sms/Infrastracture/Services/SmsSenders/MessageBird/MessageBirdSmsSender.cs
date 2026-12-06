@@ -13,17 +13,15 @@ namespace Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird;
 internal class MessageBirdSmsSender : ISmsSender
 {
     private const string DefaultDataCoding = "auto";
+    private const string Originator = "";
 
     private readonly IMessageBirdIntegrationService _messageBirdIntegrationService;
-    private const string _originator = "";
 
     /// <summary>
     /// Initializes the SMS sender with the MessageBird integration service.
     /// </summary>
     /// <param name="messageBirdIntegrationService">The service that creates SMS messages in MessageBird.</param>
-    public MessageBirdSmsSender(
-        IMessageBirdIntegrationService messageBirdIntegrationService
-        )
+    public MessageBirdSmsSender(IMessageBirdIntegrationService messageBirdIntegrationService)
     {
         _messageBirdIntegrationService = messageBirdIntegrationService;
     }
@@ -40,14 +38,31 @@ internal class MessageBirdSmsSender : ISmsSender
     /// <returns>The provider acceptance flag, message ID, and any available error details.</returns>
     public async Task<SmsSendingOutput> SendAsync(SmsModel sms)
     {
-        var response = await _messageBirdIntegrationService.CreateMessageAsync(new MessageBirdSmsRequest
+        if (string.IsNullOrWhiteSpace(MessageBirdIntegrationService.AccessKey) || string.IsNullOrWhiteSpace(Originator))
         {
-            Originator = _originator,
-            Body = sms.Text,
-            RecipientList = [sms.Recipient.Phone],
-            Reference = sms.Id.ToString(),
-            DataCoding = DefaultDataCoding,
-        });
+            return Failure("messagebird_not_configured", "MessageBird access key and originator are required.");
+        }
+
+        MessageBirdSmsResponse response;
+        try
+        {
+            response = await _messageBirdIntegrationService.CreateMessageAsync(new MessageBirdSmsRequest
+            {
+                Originator = Originator,
+                Body = sms.Text,
+                RecipientList = [sms.Recipient.Phone],
+                Reference = sms.Id.ToString(),
+                DataCoding = DefaultDataCoding,
+            });
+        }
+        catch (ArgumentException exception)
+        {
+            return Failure("messagebird_invalid_request", exception.Message);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException or OperationCanceledException)
+        {
+            return Failure("messagebird_transport_error", "Could not confirm SMS acceptance by MessageBird.");
+        }
 
         var errorList = response.VendorData?.ErrorList;
         if (response.IsSuccessStatusCode && errorList is not { Count: > 0 })
@@ -67,9 +82,22 @@ internal class MessageBirdSmsSender : ISmsSender
         {
             IsProviderAccepted = false,
             ProviderSmsId = response.VendorData?.Id,
-            ProviderErrorCode = error?.Code?.ToString(CultureInfo.InvariantCulture),
+            ProviderErrorCode = error?.Code?.ToString(CultureInfo.InvariantCulture)
+                ?? ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture),
             ProviderErrorDescription = error?.Description,
             ProviderDataJson = response.ProviderDataJson,
+        };
+    }
+
+    private static SmsSendingOutput Failure(string errorCode, string description)
+    {
+        return new SmsSendingOutput
+        {
+            IsProviderAccepted = false,
+            ProviderSmsId = null,
+            ProviderErrorCode = errorCode,
+            ProviderErrorDescription = description,
+            ProviderDataJson = null,
         };
     }
 }

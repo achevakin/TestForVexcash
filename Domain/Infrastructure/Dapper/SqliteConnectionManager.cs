@@ -9,7 +9,7 @@ namespace Domain.Infrastructure.Dapper;
 /// </summary>
 internal sealed class SqliteConnectionManager : IDbConnectionManager, IDisposable
 {
-    private const string ConnectionString = "Data Source=testforvexcash.db";
+    private const string ConnectionString = "Data Source=testforvexcash.db;Foreign Keys=True";
 
     private readonly SqliteConnection _connection = new(ConnectionString);
     private readonly SemaphoreSlim _openLock = new(1, 1);

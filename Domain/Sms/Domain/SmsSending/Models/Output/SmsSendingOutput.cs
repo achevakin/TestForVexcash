@@ -25,7 +25,7 @@ internal record struct SmsSendingOutput
     public required string? ProviderErrorDescription { get; init; }
 
     /// <summary>
-    /// Data from provider system
+    /// Data returned by the provider, when available.
     /// </summary>
-    public required JsonObject ProviderDataJson { get; init; }
+    public required JsonObject? ProviderDataJson { get; init; }
 }

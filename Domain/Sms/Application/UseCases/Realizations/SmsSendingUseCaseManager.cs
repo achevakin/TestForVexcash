@@ -2,6 +2,7 @@ using Domain.Customer.Application.Models.Output;
 using Domain.Customer.Application.UseCases.Interfaces;
 using Domain.SharedKernel.ValueObjects;
 using Domain.Sms.Application.Models.Output;
+using Domain.Sms.Application.UseCases.Interfaces;
 using Domain.Sms.Domain.SmsSending.Managers.Interfaces;
 using Domain.Sms.Domain.SmsSending.Rules.Interfaces;
 using Domain.Sms.Domain.SmsSending.ValueObjects;
@@ -12,7 +13,7 @@ using System.Globalization;
 
 namespace Domain.Sms.Application.UseCases.Realizations;
 
-internal class SmsSendingUseCaseManager
+internal class SmsSendingUseCaseManager : ISmsSendingUseCaseManager
 {
     private readonly ICustomerGettingUseCaseManager _customerGettingUseCaseManager;
     private readonly ISmsTemplateRepository _smsTemplateRepository;
