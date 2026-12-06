@@ -1,5 +1,7 @@
+using Api.DynamicSettings.Controllers;
 using Api.Serialization;
 using Domain.SharedKernel.ValueObjects;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -16,7 +18,31 @@ internal static class OpenApiForStartup
     /// <param name="services">The service collection to configure.</param>
     public static void AddApiOpenApi(this IServiceCollection services)
     {
-        services.AddOpenApi(options => options.AddSchemaTransformer(DescribeValueObjectAsync));
+        services.AddOpenApi(options =>
+        {
+            options.AddSchemaTransformer(DescribeValueObjectAsync);
+            options.AddOperationTransformer(DescribeMergePatchRequestAsync);
+        });
+    }
+
+    /// <summary>
+    /// Uses the declared merge patch media type when OpenAPI falls back to generic JSON.
+    /// </summary>
+    private static Task DescribeMergePatchRequestAsync(
+        OpenApiOperation operation,
+        OpenApiOperationTransformerContext context,
+        CancellationToken cancellationToken)
+    {
+        const string mediaType = DynamicSettingsController.MergePatchMediaType;
+        var consumes = context.Description.ActionDescriptor.EndpointMetadata.OfType<ConsumesAttribute>();
+        if (consumes.Any(attribute => attribute.ContentTypes.Contains(mediaType))
+            && operation.RequestBody?.Content is { } content
+            && content.Remove("application/json", out var jsonContent))
+        {
+            content.TryAdd(mediaType, jsonContent);
+        }
+
+        return Task.CompletedTask;
     }
 
     /// <summary>

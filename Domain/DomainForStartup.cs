@@ -1,4 +1,5 @@
 ﻿using Domain.Customer;
+using Domain.DynamicSettings;
 using Domain.Infrastructure.Dapper;
 using Domain.Infrastructure.Migrations;
 using Domain.Sms;
@@ -22,6 +23,7 @@ public static class DomainForStartup
         services.AddDapperServices();
         services.TryAddScoped<DatabaseMigrator>();
         services.AddDomainCustomerServices();
+        services.AddDomainDynamicSettingsServices();
         services.AddDomainSmsServices();
 
         return services;
