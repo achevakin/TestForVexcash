@@ -1,4 +1,5 @@
 ﻿using Domain.Sms.Domain.SmsSending.Enums;
+using Domain.Sms.Domain.SmsSending.ValueObjects;
 using System.Text.Json.Nodes;
 
 namespace Domain.Sms.Domain.SmsSending.Models;
@@ -21,6 +22,21 @@ internal record class SmsModel
     public required DateTime StatusChangedDateUtc { get; init; }
 
     /// <summary>
+    /// Recipient info
+    /// </summary>
+    public required SmsRecipient Recipient { get; init; }
+
+    /// <summary>
+    /// ID of template
+    /// </summary>
+    public required Guid TemplateId { get; init; }
+
+    /// <summary>
+    /// Text of SMS message
+    /// </summary>
+    public required string Text { get; init; }
+
+    /// <summary>
     /// Data from SMS provider
     /// </summary>
     public required JsonObject? ProviderDataJson { get; init; }
@@ -33,7 +49,7 @@ internal record class SmsModel
     /// <summary>
     /// Our surrgate ID
     /// </summary>
-    public required string? ProviderId { get; init; }
+    public required string? ProviderSmsId { get; init; }
 
     /// <summary>
     /// Our surrgate ID
