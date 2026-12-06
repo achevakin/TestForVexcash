@@ -68,15 +68,17 @@ internal sealed class SmsTemplateRepository : ISmsTemplateRepository
     }
 
     /// <inheritdoc />
-    public async Task<bool> UpdateAsync(SmsTemplateAlias alias, string text, CancellationToken cancellationToken)
+    public async Task UpdateAsync(SmsTemplateAlias alias, string text, CancellationToken cancellationToken)
     {
         const string sql = "UPDATE sms_templates SET text = @Text WHERE alias = @Alias;";
 
         var connection = await _connectionManager.GetConnectionAsync(cancellationToken);
         var command = new CommandDefinition(sql, new { Alias = alias, Text = text }, cancellationToken: cancellationToken);
         var affectedRows = await connection.ExecuteAsync(command);
-
-        return affectedRows == 1;
+        if (affectedRows == 0)
+        {
+            throw new SmsTemplateNotFoundException();
+        }
     }
 
     /// <inheritdoc />

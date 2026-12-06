@@ -1,4 +1,5 @@
-﻿using Domain.Sms.Domain.Templates.Models;
+﻿using Domain.Sms.Domain.Templates.Exceptions;
+using Domain.Sms.Domain.Templates.Models;
 
 namespace Domain.Sms.Domain.Templates.Managers.Interfaces;
 
@@ -7,6 +8,13 @@ namespace Domain.Sms.Domain.Templates.Managers.Interfaces;
 /// </summary>
 internal interface ISmsTemplateRanderingManager
 {
+    /// <summary>
+    /// Checks that every placeholder in the template text has a supported key.
+    /// </summary>
+    /// <param name="templateText">The SMS template text to validate.</param>
+    /// <exception cref="SmsTemplateUnknownPlaceholdersException">The text contains unsupported placeholders.</exception>
+    void ValidatePlaceholders(string templateText);
+
     /// <summary>
     /// Render the template
     /// </summary>

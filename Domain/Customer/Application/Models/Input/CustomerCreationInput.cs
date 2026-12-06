@@ -12,7 +12,7 @@ namespace Domain.Customer.Application.Models.Input;
 /// <param name="DueDate">The credit due date.</param>
 public sealed record CustomerCreationInput(
     string Name,
-    string Phone,
+    PhoneNumber Phone,
     CreditNumber CreditNumber,
     decimal Amount,
     DateOnly DueDate);

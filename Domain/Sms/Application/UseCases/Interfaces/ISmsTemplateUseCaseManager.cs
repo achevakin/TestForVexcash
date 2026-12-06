@@ -15,6 +15,7 @@ public interface ISmsTemplateUseCaseManager
     /// Creates an SMS template.
     /// </summary>
     /// <exception cref="SmsTemplateAliasAlreadyExistsException">The alias already exists.</exception>
+    /// <exception cref="SmsTemplateUnknownPlaceholdersException">The text contains unsupported placeholders.</exception>
     Task<SmsTemplateInfoOutput> CreateAsync(SmsTemplateCreationInput input, CancellationToken cancellationToken);
 
     /// <summary>
@@ -31,8 +32,9 @@ public interface ISmsTemplateUseCaseManager
     /// <summary>
     /// Updates the text of the template with the given alias.
     /// </summary>
-    /// <returns><see langword="true"/> if the template exists.</returns>
-    Task<bool> UpdateAsync(SmsTemplateAlias alias, string text, CancellationToken cancellationToken);
+    /// <exception cref="SmsTemplateNotFoundException">There is no template with the given alias.</exception>
+    /// <exception cref="SmsTemplateUnknownPlaceholdersException">The text contains unsupported placeholders.</exception>
+    Task UpdateAsync(SmsTemplateAlias alias, string text, CancellationToken cancellationToken);
 
     /// <summary>
     /// Deletes a template by alias.

@@ -8,6 +8,7 @@ namespace Api.Serialization;
 /// <summary>
 /// Deserializes string-backed query parameters using the configured MVC JSON converters.
 /// </summary>
+/// <param name="jsonOptions">The JSON options configured for MVC.</param>
 internal sealed class StringValueObjectQueryModelBinder(IOptions<JsonOptions> jsonOptions) : IModelBinder
 {
     /// <inheritdoc />

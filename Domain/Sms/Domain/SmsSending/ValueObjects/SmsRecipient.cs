@@ -1,5 +1,10 @@
-﻿namespace Domain.Sms.Domain.SmsSending.ValueObjects;
+﻿using Domain.SharedKernel.ValueObjects;
 
+namespace Domain.Sms.Domain.SmsSending.ValueObjects;
+
+/// <summary>
+/// The customer and phone number recorded as the SMS recipient.
+/// </summary>
 public record struct SmsRecipient
 {
     /// <summary>
@@ -10,5 +15,5 @@ public record struct SmsRecipient
     /// <summary>
     /// Phone number of recipient
     /// </summary>
-    public required string Phone { get; init; }
+    public required PhoneNumber Phone { get; init; }
 }

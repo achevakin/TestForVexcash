@@ -5,6 +5,7 @@ using Domain.Sms.Domain.SmsSending.Repositories;
 namespace Domain.Sms.Application.UseCases.Realizations;
 
 /// <inheritdoc cref="ISmsHistoryUseCaseManager"/>
+/// <param name="smsRepository">The repository used to read recorded SMS messages.</param>
 internal sealed class SmsHistoryUseCaseManager(ISmsRepository smsRepository) : ISmsHistoryUseCaseManager
 {
     /// <inheritdoc />

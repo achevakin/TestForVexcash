@@ -41,6 +41,7 @@ internal static class SmsForStartup
         services.TryAddScoped<ISmsSendingUseCaseManager, SmsSendingUseCaseManager>();
         services.TryAddScoped<ISmsHistoryUseCaseManager, SmsHistoryUseCaseManager>();
         services.TryAddScoped<ISmsSendingManager, SmsSendingManager>();
+        services.TryAddScoped<ISmsTemplateManager, SmsTemplateManager>();
         services.TryAddScoped<ISmsTemplateRanderingManager, SmsTemplateRenderingManager>();
         services.TryAddScoped<ISmsRules, SmsRules>();
 

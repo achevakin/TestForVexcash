@@ -2,6 +2,7 @@ using Domain.Sms.Application.Exceptions;
 using Domain.Sms.Application.Models.Input;
 using Domain.Sms.Application.Models.Output;
 using Domain.Sms.Application.UseCases.Interfaces;
+using Domain.Sms.Domain.Templates.Managers.Interfaces;
 using Domain.Sms.Domain.Templates.Models;
 using Domain.Sms.Domain.Templates.Repositories.Interfaces;
 using Domain.Sms.Domain.Templates.ValueObjects;
@@ -14,30 +15,25 @@ internal sealed class SmsTemplateUseCaseManager : ISmsTemplateUseCaseManager
     private readonly ISmsTemplateRepository _smsTemplateRepository;
 
     /// <summary>
-    /// Initializes the use case manager with SMS template storage.
+    /// Creates templates and validates changes to their text.
+    /// </summary>
+    private readonly ISmsTemplateManager _smsTemplateManager;
+
+    /// <summary>
+    /// Initializes the use case manager with SMS template storage and domain operations.
     /// </summary>
     /// <param name="smsTemplateRepository">The SMS template repository.</param>
-    public SmsTemplateUseCaseManager(ISmsTemplateRepository smsTemplateRepository)
+    /// <param name="smsTemplateManager">The SMS template domain operations.</param>
+    public SmsTemplateUseCaseManager(ISmsTemplateRepository smsTemplateRepository, ISmsTemplateManager smsTemplateManager)
     {
         _smsTemplateRepository = smsTemplateRepository;
+        _smsTemplateManager = smsTemplateManager;
     }
 
     /// <inheritdoc />
     public async Task<SmsTemplateInfoOutput> CreateAsync(SmsTemplateCreationInput input, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(input.Text);
-        if (!input.Alias.IsValidAndNotEmpty)
-        {
-            throw new ArgumentException("A valid template alias is required.", nameof(input.Alias));
-        }
-
-        var template = new SmsTemplate
-        {
-            Id = Guid.CreateVersion7(),
-            Alias = input.Alias,
-            Text = input.Text,
-        };
-
+        var template = _smsTemplateManager.CreateTemplate(input.Alias, input.Text);
         var added = await _smsTemplateRepository.TryAddAsync(template, cancellationToken);
         if (!added)
         {
@@ -62,10 +58,9 @@ internal sealed class SmsTemplateUseCaseManager : ISmsTemplateUseCaseManager
     }
 
     /// <inheritdoc />
-    public Task<bool> UpdateAsync(SmsTemplateAlias alias, string text, CancellationToken cancellationToken)
+    public Task UpdateAsync(SmsTemplateAlias alias, string text, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        return _smsTemplateRepository.UpdateAsync(alias, text, cancellationToken);
+        return _smsTemplateManager.UpdateTextAsync(alias, text, cancellationToken);
     }
 
     /// <inheritdoc />

@@ -18,11 +18,11 @@ public sealed record CreateCustomerRequest
     public required string Name { get; init; }
 
     /// <summary>
-    /// The customer's phone number.
+    /// The customer's international phone number, including the country code, written with digits only.
     /// </summary>
-    [Required]
+    [RequiredValueObject<string>]
     [JsonPropertyName("phone")]
-    public required string Phone { get; init; }
+    public required PhoneNumber Phone { get; init; }
 
     /// <summary>
     /// The customer's credit number.

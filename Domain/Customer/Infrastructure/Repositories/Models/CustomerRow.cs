@@ -21,7 +21,7 @@ internal sealed record CustomerRow
     /// <summary>
     /// The customer's phone number.
     /// </summary>
-    public required string Phone { get; init; }
+    public required PhoneNumber Phone { get; init; }
 
     /// <summary>
     /// The customer's credit number.

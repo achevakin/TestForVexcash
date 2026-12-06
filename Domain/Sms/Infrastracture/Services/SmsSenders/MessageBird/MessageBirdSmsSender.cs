@@ -50,7 +50,7 @@ internal class MessageBirdSmsSender : ISmsSender
             {
                 Originator = Originator,
                 Body = sms.Text,
-                RecipientList = [sms.Recipient.Phone],
+                RecipientList = [sms.Recipient.Phone.Value],
                 Reference = sms.Id.ToString(),
                 DataCoding = DefaultDataCoding,
             });
@@ -89,6 +89,11 @@ internal class MessageBirdSmsSender : ISmsSender
         };
     }
 
+    /// <summary>
+    /// Builds a failed sending result when the attempt yields no provider response.
+    /// </summary>
+    /// <param name="errorCode">The application error code for this failure.</param>
+    /// <param name="description">The description of the failure.</param>
     private static SmsSendingOutput Failure(string errorCode, string description)
     {
         return new SmsSendingOutput

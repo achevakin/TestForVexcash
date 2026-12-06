@@ -29,8 +29,8 @@ internal interface ISmsTemplateRepository
     /// <summary>
     /// Updates the text of the template with the given alias.
     /// </summary>
-    /// <returns><see langword="true"/> if the template exists.</returns>
-    Task<bool> UpdateAsync(SmsTemplateAlias alias, string text, CancellationToken cancellationToken);
+    /// <exception cref="SmsTemplateNotFoundException">There is no template with the given alias.</exception>
+    Task UpdateAsync(SmsTemplateAlias alias, string text, CancellationToken cancellationToken);
 
     /// <summary>
     /// Deletes a template by its alias.

@@ -49,7 +49,7 @@ public sealed class SmsTemplateApiUseCaseManager : ISmsTemplateApiUseCaseManager
     }
 
     /// <inheritdoc />
-    public Task<bool> UpdateAsync(
+    public Task UpdateAsync(
         SmsTemplateAlias alias,
         UpdateSmsTemplateRequest request,
         CancellationToken cancellationToken)

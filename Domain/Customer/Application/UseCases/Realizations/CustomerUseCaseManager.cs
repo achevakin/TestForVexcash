@@ -28,7 +28,11 @@ internal sealed class CustomerUseCaseManager : ICustomerUseCaseManager, ICustome
     public async Task<CustomerInfoOutput> CreateAsync(CustomerCreationInput input, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(input.Name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(input.Phone);
+
+        if (input.Phone is not { IsValidAndNotEmpty: true })
+        {
+            throw new ArgumentException("A valid phone number is required.", nameof(input.Phone));
+        }
 
         if (!input.CreditNumber.IsValid || input.CreditNumber.IsEmpty)
         {

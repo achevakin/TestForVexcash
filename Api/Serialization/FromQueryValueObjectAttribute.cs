@@ -11,9 +11,12 @@ namespace Api.Serialization;
 internal sealed class FromQueryValueObjectAttribute()
     : ModelBinderAttribute(typeof(StringValueObjectQueryModelBinder)), IFromQueryMetadata
 {
-    // API Explorer describes the value object as one parameter instead of expanding its properties.
+    /// <summary>
+    /// The query binding source that API Explorer treats as a single parameter.
+    /// </summary>
     private static readonly BindingSource SingleQueryParameter =
         new(BindingSource.Query.Id, BindingSource.Query.DisplayName, isGreedy: true, isFromRequest: true);
 
+    /// <inheritdoc />
     public override BindingSource BindingSource => SingleQueryParameter;
 }

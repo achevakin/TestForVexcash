@@ -10,5 +10,7 @@ public interface ISmsHistoryUseCaseManager
     /// <summary>
     /// Gets recorded messages by the customer identifier.
     /// </summary>
+    /// <param name="customerId">The customer whose SMS history is requested.</param>
+    /// <param name="cancellationToken">The token that cancels reading the SMS history.</param>
     Task<SmsModel[]> GetByCustomerIdAsync(Guid customerId, CancellationToken cancellationToken);
 }

@@ -1,4 +1,5 @@
-﻿using Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird.Interfaces;
+﻿using Domain.SharedKernel.ValueObjects;
+using Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird.Interfaces;
 using Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird.Models;
 using System.Net;
 using System.Net.Http.Headers;
@@ -19,7 +20,6 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
     internal const string AccessKey = "";
     private const string JsonMediaType = "application/json";
     private const int MaxRecipientCount = 50;
-    private const int MaxPhoneNumberDigits = 15;
     private const int MaxAlphanumericOriginatorLength = 11;
 
     private const bool RetryOnTooManyRequests = true;
@@ -120,8 +120,9 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
         ArgumentException.ThrowIfNullOrWhiteSpace(request.Originator, nameof(request.Originator));
         ArgumentException.ThrowIfNullOrWhiteSpace(request.Body, nameof(request.Body));
 
-        if (!IsInternationalPhoneNumber(request.Originator)
+        if (!new PhoneNumber(request.Originator).IsValidAndNotEmpty
             && (request.Originator.Length > MaxAlphanumericOriginatorLength
+                || !request.Originator.Any(char.IsAsciiLetter)
                 || !request.Originator.All(char.IsAsciiLetterOrDigit)))
         {
             throw new ArgumentException(
@@ -139,7 +140,7 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
             throw new ArgumentException($"A request may contain at most {MaxRecipientCount} recipient phone numbers.", nameof(request.RecipientList));
         }
 
-        if (request.RecipientList?.Any(number => !IsInternationalPhoneNumber(number)) == true)
+        if (request.RecipientList?.Any(number => number is null || !new PhoneNumber(number).IsValidAndNotEmpty) == true)
         {
             throw new ArgumentException("Recipient phone numbers must be in international format.", nameof(request.RecipientList));
         }
@@ -148,24 +149,6 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
         {
             throw new ArgumentException("Group IDs must not be empty.", nameof(request.GroupIdList));
         }
-    }
-
-    /// <summary>
-    /// Checks for one to fifteen ASCII digits with a nonzero leading digit and an optional plus prefix.
-    /// </summary>
-    /// <param name="number">The phone number to check.</param>
-    /// <returns>Whether the number matches the expected international format.</returns>
-    private static bool IsInternationalPhoneNumber(string? number)
-    {
-        if (string.IsNullOrEmpty(number))
-        {
-            return false;
-        }
-
-        var digits = number[0] == '+' ? number.AsSpan(1) : number.AsSpan();
-        return digits.Length is > 0 and <= MaxPhoneNumberDigits
-            && digits[0] is >= '1' and <= '9'
-            && !digits.ContainsAnyExceptInRange('0', '9');
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using Api.Serialization;
+using Domain.SharedKernel.ValueObjects;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -46,6 +47,13 @@ internal static class OpenApiForStartup
             schema.Type = valueSchema.Type;
             schema.Format = valueSchema.Format;
             schema.AllOf = [valueSchema];
+        }
+
+        if (context.JsonTypeInfo.Type == typeof(PhoneNumber))
+        {
+            schema.MinLength = 1;
+            schema.MaxLength = PhoneNumber.MaxLength;
+            schema.Pattern = "^[1-9][0-9]*$";
         }
     }
 }

@@ -7,6 +7,8 @@ using Domain.Sms.Application.UseCases.Interfaces;
 namespace Api.Sms.UseCases;
 
 /// <inheritdoc cref="ISmsHistoryApiUseCaseManager"/>
+/// <param name="customerGettingUseCaseManager">The use case that resolves the customer by credit number.</param>
+/// <param name="smsHistoryUseCaseManager">The use case that reads messages by customer identifier.</param>
 internal sealed class SmsHistoryApiUseCaseManager(
     ICustomerGettingUseCaseManager customerGettingUseCaseManager,
     ISmsHistoryUseCaseManager smsHistoryUseCaseManager) : ISmsHistoryApiUseCaseManager

@@ -1,3 +1,4 @@
+using Domain.SharedKernel.ValueObjects;
 using Domain.Sms.Domain.SmsSending.Enums;
 
 namespace Domain.Sms.Infrastracture.Repositories.Models;
@@ -20,7 +21,7 @@ internal sealed class SmsMessageRow
     /// <summary>
     /// The recipient phone number recorded for the sending attempt.
     /// </summary>
-    public required string Phone { get; init; }
+    public required PhoneNumber Phone { get; init; }
 
     /// <summary>
     /// The rendered SMS text.

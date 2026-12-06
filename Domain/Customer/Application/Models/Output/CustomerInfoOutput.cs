@@ -20,7 +20,7 @@ public record struct CustomerInfoOutput
     /// <summary>
     /// Phone of customer
     /// </summary>
-    public required string Phone { get; init; }
+    public required PhoneNumber Phone { get; init; }
 
     /// <summary>
     /// Number of credit

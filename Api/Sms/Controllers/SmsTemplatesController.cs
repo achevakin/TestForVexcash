@@ -49,6 +49,11 @@ public sealed class SmsTemplatesController : ControllerBase
         {
             return Problem(title: exception.Message, statusCode: StatusCodes.Status409Conflict);
         }
+        catch (SmsTemplateUnknownPlaceholdersException exception)
+        {
+            ModelState.AddModelError("text", exception.Message);
+            return ValidationProblem(ModelState);
+        }
     }
 
     /// <summary>
@@ -94,8 +99,20 @@ public sealed class SmsTemplatesController : ControllerBase
         UpdateSmsTemplateRequest request,
         CancellationToken cancellationToken)
     {
-        var updated = await _smsTemplateUseCaseManager.UpdateAsync(alias, request, cancellationToken);
-        return updated ? NoContent() : NotFound();
+        try
+        {
+            await _smsTemplateUseCaseManager.UpdateAsync(alias, request, cancellationToken);
+            return NoContent();
+        }
+        catch (SmsTemplateNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (SmsTemplateUnknownPlaceholdersException exception)
+        {
+            ModelState.AddModelError("text", exception.Message);
+            return ValidationProblem(ModelState);
+        }
     }
 
     /// <summary>

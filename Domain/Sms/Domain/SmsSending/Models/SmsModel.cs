@@ -4,6 +4,9 @@ using System.Text.Json.Nodes;
 
 namespace Domain.Sms.Domain.SmsSending.Models;
 
+/// <summary>
+/// An SMS message with its recipient, sending status, and provider result.
+/// </summary>
 public record class SmsModel
 {
     /// <summary>

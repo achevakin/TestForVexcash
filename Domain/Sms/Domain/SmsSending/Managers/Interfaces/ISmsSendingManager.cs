@@ -10,11 +10,12 @@ namespace Domain.Sms.Domain.SmsSending.Managers.Interfaces;
 internal interface ISmsSendingManager
 {
     /// <summary>
-    /// Send sms by template
+    /// Renders the template and sends an SMS.
     /// </summary>
-    /// <param name="template">templtae for sms</param>
-    /// <param name="placeholderValuesDict">parameters for substitute in template</param>
-    /// <returns>Model of SMS even if bad sending</returns>
+    /// <param name="recipient">The customer and phone number to send the SMS to.</param>
+    /// <param name="template">The template to render.</param>
+    /// <param name="placeholderValuesDict">The values to substitute for placeholder keys.</param>
+    /// <returns>The recorded SMS with the outcome of the sending attempt.</returns>
     Task<SmsModel> SendSmsByTemplateAsync(
         SmsRecipient recipient,
         SmsTemplate template,

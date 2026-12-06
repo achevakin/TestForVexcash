@@ -24,7 +24,7 @@ public sealed record CustomerResponse
     /// The customer's phone number.
     /// </summary>
     [JsonPropertyName("phone")]
-    public required string Phone { get; init; }
+    public required PhoneNumber Phone { get; init; }
 
     /// <summary>
     /// The customer's credit number.

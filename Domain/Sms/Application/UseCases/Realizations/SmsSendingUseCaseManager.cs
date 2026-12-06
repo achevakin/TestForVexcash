@@ -13,6 +13,7 @@ using System.Globalization;
 
 namespace Domain.Sms.Application.UseCases.Realizations;
 
+/// <inheritdoc cref="ISmsSendingUseCaseManager"/>
 internal class SmsSendingUseCaseManager : ISmsSendingUseCaseManager
 {
     private readonly ICustomerGettingUseCaseManager _customerGettingUseCaseManager;

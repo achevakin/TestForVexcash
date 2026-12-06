@@ -10,6 +10,7 @@ using Domain.Sms.Infrastracture.Repositories.Models;
 namespace Domain.Sms.Infrastracture.Repositories;
 
 /// <inheritdoc cref="ISmsRepository"/>
+/// <param name="connectionManager">The manager that provides the database connection.</param>
 internal sealed class SmsRepository(IDbConnectionManager connectionManager) : ISmsRepository
 {
     /// <inheritdoc />
