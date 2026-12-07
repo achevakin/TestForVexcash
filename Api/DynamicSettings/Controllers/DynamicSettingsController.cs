@@ -39,7 +39,7 @@ public sealed class DynamicSettingsController(
     }
 
     /// <summary>
-    /// Applies a JSON Merge Patch to the current settings.
+    /// Applies the supplied settings changes. Omitted members and null preserve current values.
     /// </summary>
     /// <param name="request">The changes to apply.</param>
     /// <param name="cancellationToken">The request cancellation token.</param>

@@ -1,4 +1,11 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Api.DynamicSettings.Controllers;
+using Domain.Infrastructure.Serialization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Microsoft.Net.Http.Headers;
 
 namespace Api.Serialization;
 
@@ -13,12 +20,35 @@ internal static class SerializationForStartup
     /// <param name="mvcBuilder">The MVC builder to configure.</param>
     public static void AddApiSerialization(this IMvcBuilder mvcBuilder)
     {
-        var converterFactory = new ValueObjectJsonConverterFactory();
-
         mvcBuilder
             .AddMvcOptions(options => options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
-            .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(converterFactory));
+            .AddJsonOptions(options => AddValueObjectConverter(options.JsonSerializerOptions));
 
-        mvcBuilder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(converterFactory));
+        mvcBuilder.Services.ConfigureHttpJsonOptions(options => AddValueObjectConverter(options.SerializerOptions));
+        mvcBuilder.Services.AddOptions<MvcOptions>()
+            .Configure<ILogger<SystemTextJsonInputFormatter>>(ConfigureMergePatchInput);
+    }
+
+    /// <summary>
+    /// Rejects unknown JSON properties at every level of a merge patch request.
+    /// </summary>
+    private static void ConfigureMergePatchInput(MvcOptions options, ILogger<SystemTextJsonInputFormatter> logger)
+    {
+        var jsonOptions = new JsonOptions();
+        AddValueObjectConverter(jsonOptions.JsonSerializerOptions);
+        jsonOptions.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+
+        var formatter = new SystemTextJsonInputFormatter(jsonOptions, logger);
+        formatter.SupportedMediaTypes.Clear();
+        formatter.SupportedMediaTypes.Add(MediaTypeHeaderValue.Parse(DynamicSettingsController.MergePatchMediaType));
+        options.InputFormatters.Insert(0, formatter);
+    }
+
+    /// <summary>
+    /// Enables the shared JSON representation for value objects.
+    /// </summary>
+    private static void AddValueObjectConverter(JsonSerializerOptions options)
+    {
+        options.Converters.Add(ValueObjectJsonConverterFactory.Instance);
     }
 }

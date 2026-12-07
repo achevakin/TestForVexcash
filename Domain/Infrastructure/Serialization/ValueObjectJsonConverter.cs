@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Domain.SharedKernel.ValueObjects.Interfaces;
 
-namespace Api.Serialization;
+namespace Domain.Infrastructure.Serialization;
 
 /// <summary>
 /// Reads and writes a value object using the JSON representation of its underlying value.

@@ -35,7 +35,7 @@ internal sealed class DynamicSettingsRepository : IDynamicSettingsRepository
         var json = await connection.QuerySingleOrDefaultAsync<string>(command);
         return json is null
             ? null
-            : JsonSerializer.Deserialize(json, DynamicSettingsJsonContext.Default.DynamicSettings)
+            : JsonSerializer.Deserialize(json, DynamicSettingsJsonContext.Snapshot.DynamicSettings)
                 ?? throw new JsonException("The active dynamic settings must be a JSON object.");
     }
 
@@ -49,7 +49,7 @@ internal sealed class DynamicSettingsRepository : IDynamicSettingsRepository
             VALUES (@SettingsJson, 1);
             """;
 
-        var json = JsonSerializer.Serialize(settings, DynamicSettingsJsonContext.Default.DynamicSettings);
+        var json = JsonSerializer.Serialize(settings, DynamicSettingsJsonContext.Snapshot.DynamicSettings);
         var connection = await _connectionManager.GetConnectionAsync(cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         using var transaction = connection.BeginTransaction();

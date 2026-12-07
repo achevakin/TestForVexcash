@@ -1,5 +1,5 @@
 using Api.DynamicSettings.Controllers;
-using Api.Serialization;
+using Domain.Infrastructure.Serialization;
 using Domain.SharedKernel.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OpenApi;

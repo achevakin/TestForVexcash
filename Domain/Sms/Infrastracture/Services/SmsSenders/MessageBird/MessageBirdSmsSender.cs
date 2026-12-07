@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Domain.DynamicSettings.Application.Exceptions;
 using Domain.Sms.Domain.SmsSending.Models;
 using Domain.Sms.Domain.SmsSending.Models.Output;
 using Domain.Sms.Domain.SmsSending.Services;
@@ -13,7 +14,6 @@ namespace Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird;
 internal class MessageBirdSmsSender : ISmsSender
 {
     private const string DefaultDataCoding = "auto";
-    private const string Originator = "";
 
     private readonly IMessageBirdIntegrationService _messageBirdIntegrationService;
 
@@ -38,22 +38,24 @@ internal class MessageBirdSmsSender : ISmsSender
     /// <returns>The provider acceptance flag, message ID, and any available error details.</returns>
     public async Task<SmsSendingOutput> SendAsync(SmsModel sms)
     {
-        if (string.IsNullOrWhiteSpace(MessageBirdIntegrationService.AccessKey) || string.IsNullOrWhiteSpace(Originator))
-        {
-            return Failure("messagebird_not_configured", "MessageBird access key and originator are required.");
-        }
-
         MessageBirdSmsResponse response;
         try
         {
             response = await _messageBirdIntegrationService.CreateMessageAsync(new MessageBirdSmsRequest
             {
-                Originator = Originator,
                 Body = sms.Text,
                 RecipientList = [sms.Recipient.Phone.Value],
                 Reference = sms.Id.ToString(),
                 DataCoding = DefaultDataCoding,
             });
+        }
+        catch (MessageBirdNotConfiguredException exception)
+        {
+            return Failure("messagebird_not_configured", exception.Message);
+        }
+        catch (DynamicSettingsBusyException exception)
+        {
+            return Failure("messagebird_settings_busy", exception.Message);
         }
         catch (ArgumentException exception)
         {

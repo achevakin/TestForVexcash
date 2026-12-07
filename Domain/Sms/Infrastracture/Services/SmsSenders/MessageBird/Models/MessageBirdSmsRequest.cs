@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Domain.Sms.Domain.SmsSending.ValueObjects;
 
 namespace Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird.Models;
 
@@ -10,9 +11,10 @@ internal sealed record MessageBirdSmsRequest
 {
     /// <summary>
     /// The sender's international phone number or alphanumeric name of up to 11 characters.
+    /// If omitted, the integration uses the configured originator.
     /// </summary>
     [JsonPropertyName("originator")]
-    public required string Originator { get; init; }
+    public MessageBirdOriginator? Originator { get; init; }
 
     /// <summary>
     /// The content to send to the recipients.

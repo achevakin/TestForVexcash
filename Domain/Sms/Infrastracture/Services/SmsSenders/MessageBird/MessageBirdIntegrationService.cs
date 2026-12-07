@@ -1,12 +1,14 @@
-﻿using Domain.SharedKernel.ValueObjects;
-using Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird.Interfaces;
-using Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird.Models;
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Domain.DynamicSettings.Application.UseCases.Interfaces;
+using Domain.Infrastructure.Serialization;
+using Domain.SharedKernel.ValueObjects;
+using Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird.Interfaces;
+using Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird.Models;
 
 namespace Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird;
 
@@ -17,32 +19,28 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
 
     private const string MessagesUrl = "https://rest.messagebird.com/messages";
     private const string AuthorizationScheme = "AccessKey";
-    internal const string AccessKey = "";
     private const string JsonMediaType = "application/json";
-    private const int MaxRecipientCount = 50;
-    private const int MaxAlphanumericOriginatorLength = 11;
-
-    private const bool RetryOnTooManyRequests = true;
-    private const int MaxRetryCount = 3;
-    private const int InitialRetryDelayMilliseconds = 250;
-    private const double RetryBackoffMultiplier = 2;
-    private const int MinRetryJitterMilliseconds = 0;
-    private const int MaxRetryJitterMilliseconds = 100;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Converters = { ValueObjectJsonConverterFactory.Instance },
     };
 
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IDynamicSettingsReader _dynamicSettingsReader;
 
     /// <summary>
     /// Initializes the integration with the factory for the named MessageBird HTTP client.
     /// </summary>
     /// <param name="httpClientFactory">The factory used to obtain an HTTP client for each SMS operation.</param>
-    public MessageBirdIntegrationService(IHttpClientFactory httpClientFactory)
+    /// <param name="dynamicSettingsReader">Provides the current MessageBird settings.</param>
+    public MessageBirdIntegrationService(
+        IHttpClientFactory httpClientFactory,
+        IDynamicSettingsReader dynamicSettingsReader)
     {
         _httpClientFactory = httpClientFactory;
+        _dynamicSettingsReader = dynamicSettingsReader;
     }
 
     /// <inheritdoc />
@@ -50,28 +48,39 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
         MessageBirdSmsRequest request,
         CancellationToken cancellationToken = default)
     {
-        ValidateRequest(request);
+        ArgumentNullException.ThrowIfNull(request);
 
-        var payload = JsonSerializer.Serialize(request with
+        var settings = (await _dynamicSettingsReader.GetAsync(cancellationToken)).MessageBird;
+        var originator = request.Originator ?? settings.Originator;
+        if (string.IsNullOrWhiteSpace(settings.AccessKey)
+            || (request.Originator is null && originator.IsEmpty))
         {
+            throw new MessageBirdNotConfiguredException();
+        }
+
+        var message = request with
+        {
+            Originator = originator,
             RecipientList = request.RecipientList is { Count: > 0 } ? request.RecipientList : null,
             GroupIdList = request.GroupIdList is { Count: > 0 } ? request.GroupIdList : null,
-        }, JsonOptions);
+        };
+        ValidateRequest(message, settings.MaxRecipientCount);
+        var payload = JsonSerializer.Serialize(message, JsonOptions);
 
         using var httpClient = _httpClientFactory.CreateClient(HttpClientName);
-        var response = await SendRequestAsync(httpClient, payload, cancellationToken);
+        var response = await SendRequestAsync(httpClient, payload, settings.AccessKey, cancellationToken);
         var retryCount = 0;
-        while (RetryOnTooManyRequests
+        while (settings.RetryOnTooManyRequests
             && response.StatusCode == HttpStatusCode.TooManyRequests
-            && retryCount < MaxRetryCount)
+            && retryCount < settings.MaxRetryCount)
         {
             response.Dispose();
 
-            var backoff = InitialRetryDelayMilliseconds * Math.Pow(RetryBackoffMultiplier, retryCount);
-            var jitter = Random.Shared.Next(MinRetryJitterMilliseconds, MaxRetryJitterMilliseconds + 1);
+            var backoff = settings.InitialRetryDelayMilliseconds * Math.Pow(settings.RetryBackoffMultiplier, retryCount);
+            var jitter = Random.Shared.Next(settings.MaxRetryJitterMilliseconds + 1);
             await Task.Delay(TimeSpan.FromMilliseconds(backoff + jitter), cancellationToken);
 
-            response = await SendRequestAsync(httpClient, payload, cancellationToken);
+            response = await SendRequestAsync(httpClient, payload, settings.AccessKey, cancellationToken);
             retryCount++;
         }
 
@@ -87,21 +96,17 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
     /// </summary>
     /// <param name="httpClient">The MessageBird HTTP client for the current operation.</param>
     /// <param name="payload">The serialized SMS request body.</param>
+    /// <param name="accessKey">The access key for the current operation.</param>
     /// <param name="cancellationToken">Cancels the HTTP request.</param>
     /// <returns>The HTTP response. The caller is responsible for disposing it.</returns>
-    /// <exception cref="InvalidOperationException">The MessageBird access key is missing.</exception>
     private static async Task<HttpResponseMessage> SendRequestAsync(
         HttpClient httpClient,
         string payload,
+        string accessKey,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(AccessKey))
-        {
-            throw new InvalidOperationException("The MessageBird access key is required to create an SMS message.");
-        }
-
         using var request = new HttpRequestMessage(HttpMethod.Post, MessagesUrl);
-        request.Headers.Authorization = new AuthenticationHeaderValue(AuthorizationScheme, AccessKey);
+        request.Headers.Authorization = new AuthenticationHeaderValue(AuthorizationScheme, accessKey);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(JsonMediaType));
         request.Content = new StringContent(payload, Encoding.UTF8, JsonMediaType);
 
@@ -112,21 +117,16 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
     /// Validates the sender, message body, and recipient phone numbers or group IDs before sending the request.
     /// </summary>
     /// <param name="request">The SMS request to validate.</param>
-    /// <exception cref="ArgumentNullException">The request is null.</exception>
+    /// <param name="maxRecipientCount">The configured limit for explicit recipients.</param>
     /// <exception cref="ArgumentException">The request contains missing or invalid SMS parameters.</exception>
-    private static void ValidateRequest(MessageBirdSmsRequest request)
+    private static void ValidateRequest(MessageBirdSmsRequest request, int maxRecipientCount)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentException.ThrowIfNullOrWhiteSpace(request.Originator, nameof(request.Originator));
         ArgumentException.ThrowIfNullOrWhiteSpace(request.Body, nameof(request.Body));
 
-        if (!new PhoneNumber(request.Originator).IsValidAndNotEmpty
-            && (request.Originator.Length > MaxAlphanumericOriginatorLength
-                || !request.Originator.Any(char.IsAsciiLetter)
-                || !request.Originator.All(char.IsAsciiLetterOrDigit)))
+        if (request.Originator is not { IsValidAndNotEmpty: true })
         {
             throw new ArgumentException(
-                $"The originator must be an international phone number or an alphanumeric name of up to {MaxAlphanumericOriginatorLength} characters.",
+                "The originator must be a valid international phone number or alphanumeric name.",
                 nameof(request.Originator));
         }
 
@@ -135,9 +135,9 @@ internal class MessageBirdIntegrationService : IMessageBirdIntegrationService
             throw new ArgumentException("Specify at least one recipient phone number or group ID.", nameof(request));
         }
 
-        if (request.RecipientList is { Count: > MaxRecipientCount })
+        if (request.RecipientList?.Count > maxRecipientCount)
         {
-            throw new ArgumentException($"A request may contain at most {MaxRecipientCount} recipient phone numbers.", nameof(request.RecipientList));
+            throw new ArgumentException($"A request may contain at most {maxRecipientCount} recipient phone numbers.", nameof(request.RecipientList));
         }
 
         if (request.RecipientList?.Any(number => number is null || !new PhoneNumber(number).IsValidAndNotEmpty) == true)

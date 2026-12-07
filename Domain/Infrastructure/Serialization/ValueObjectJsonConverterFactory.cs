@@ -2,13 +2,22 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Domain.SharedKernel.ValueObjects.Interfaces;
 
-namespace Api.Serialization;
+namespace Domain.Infrastructure.Serialization;
 
 /// <summary>
 /// Creates JSON converters for concrete implementations of <see cref="IValueObject{T}"/>.
 /// </summary>
-internal sealed class ValueObjectJsonConverterFactory : JsonConverterFactory
+public sealed class ValueObjectJsonConverterFactory : JsonConverterFactory
 {
+    /// <summary>
+    /// The shared converter factory for JSON serialization of value objects.
+    /// </summary>
+    public static readonly ValueObjectJsonConverterFactory Instance = new();
+
+    private ValueObjectJsonConverterFactory()
+    {
+    }
+
     /// <inheritdoc />
     public override bool CanConvert(Type typeToConvert)
     {
