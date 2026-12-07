@@ -4,7 +4,7 @@ using TestSupport;
 
 namespace Domain.Tests.Infrastructure;
 
-internal sealed class DomainTestHost : IAsyncDisposable
+internal sealed class DomainTestHost : IDisposable
 {
     private readonly TemporaryDatabase _database = new();
 
@@ -32,9 +32,5 @@ internal sealed class DomainTestHost : IAsyncDisposable
         }
     }
 
-    public ValueTask DisposeAsync()
-    {
-        _database.Dispose();
-        return ValueTask.CompletedTask;
-    }
+    public void Dispose() => _database.Dispose();
 }
