@@ -8,6 +8,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using DynamicSettingsSnapshot = Domain.DynamicSettings.Domain.Models.DynamicSettings;
 
 namespace Api.Tests.DynamicSettings;
@@ -54,6 +55,47 @@ public sealed class DynamicSettingsApiTests
         Assert.False(settings.GetProperty("retryOnTooManyRequests").GetBoolean());
         Assert.Equal(0, settings.GetProperty("maxRetryCount").GetInt32());
         Assert.Equal(50, settings.GetProperty("maxRecipientCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task Patch_UpdatesOnlySuppliedPropertiesInFullSnapshot()
+    {
+        await using var host = new ApiTestHost();
+        using var client = host.CreateClient();
+        const string initialSettings = """
+            {
+              "messageBird": {
+                "accessKey": "initial-test-key",
+                "originator": "TestSender",
+                "maxRecipientCount": 12,
+                "retryOnTooManyRequests": false,
+                "maxRetryCount": 5,
+                "initialRetryDelayMilliseconds": 500,
+                "retryBackoffMultiplier": 2.5,
+                "maxRetryJitterMilliseconds": 80
+              }
+            }
+            """;
+        using var seed = new StringContent(initialSettings, Encoding.UTF8, MergePatch);
+        using var seeded = await client.PatchAsync(SettingsPath, seed);
+        Assert.Equal(HttpStatusCode.NoContent, seeded.StatusCode);
+        var before = Assert.IsType<JsonObject>(await client.GetFromJsonAsync<JsonObject>(SettingsPath));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(initialSettings), before), $"Unexpected initial settings: {before}");
+
+        using var patch = new StringContent("""
+            {"messageBird":{"maxRecipientCount":20,"retryOnTooManyRequests":true,"initialRetryDelayMilliseconds":0}}
+            """, Encoding.UTF8, MergePatch);
+        using var updated = await client.PatchAsync(SettingsPath, patch);
+        Assert.Equal(HttpStatusCode.NoContent, updated.StatusCode);
+        var after = await client.GetFromJsonAsync<JsonObject>(SettingsPath);
+
+        var expected = before.DeepClone();
+        var messageBird = Assert.IsType<JsonObject>(expected["messageBird"]);
+        messageBird["maxRecipientCount"] = 20;
+        messageBird["retryOnTooManyRequests"] = true;
+        messageBird["initialRetryDelayMilliseconds"] = 0;
+
+        Assert.True(JsonNode.DeepEquals(expected, after), $"Expected settings: {expected}\nActual settings: {after}");
     }
 
     [Theory]
