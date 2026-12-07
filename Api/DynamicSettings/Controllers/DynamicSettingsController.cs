@@ -1,8 +1,8 @@
+using Api.DynamicSettings.Models;
 using Domain.DynamicSettings.Application.Exceptions;
 using Domain.DynamicSettings.Application.Models.Input;
 using Domain.DynamicSettings.Application.UseCases.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using DynamicSettingsModel = Domain.DynamicSettings.Domain.Models.DynamicSettings;
 
 namespace Api.DynamicSettings.Controllers;
 
@@ -24,13 +24,14 @@ public sealed class DynamicSettingsController(
     /// </summary>
     /// <param name="cancellationToken">The request cancellation token.</param>
     [HttpGet]
-    [ProducesResponseType<DynamicSettingsModel>(StatusCodes.Status200OK)]
+    [ProducesResponseType<DynamicSettingsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<DynamicSettingsModel>> GetAsync(CancellationToken cancellationToken)
+    public async Task<ActionResult<DynamicSettingsResponse>> GetAsync(CancellationToken cancellationToken)
     {
         try
         {
-            return await dynamicSettingsReader.GetAsync(cancellationToken);
+            var settings = await dynamicSettingsReader.GetAsync(cancellationToken);
+            return new DynamicSettingsResponse(MessageBirdSettingsResponse.FromSettings(settings.MessageBird));
         }
         catch (DynamicSettingsBusyException exception)
         {
