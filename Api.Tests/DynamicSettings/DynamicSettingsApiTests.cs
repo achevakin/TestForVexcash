@@ -18,13 +18,14 @@ public sealed class DynamicSettingsApiTests
     private const string MergePatch = "application/merge-patch+json";
 
     [Fact]
-    public async Task Get_ReturnsDefaultSendingAndRetrySettings()
+    public async Task Get_ReturnsCompleteDefaultSettings()
     {
         await using var host = new ApiTestHost();
         using var client = host.CreateClient();
 
         var settings = (await client.GetFromJsonAsync<JsonElement>(SettingsPath)).GetProperty("messageBird");
 
+        Assert.Equal("", settings.GetProperty("accessKey").GetString());
         Assert.Equal("", settings.GetProperty("originator").GetString());
         Assert.Equal(50, settings.GetProperty("maxRecipientCount").GetInt32());
         Assert.True(settings.GetProperty("retryOnTooManyRequests").GetBoolean());
@@ -35,7 +36,7 @@ public sealed class DynamicSettingsApiTests
     }
 
     [Fact]
-    public async Task Patch_ChangesSuppliedFieldsAndGetOmitsTheAccessKey()
+    public async Task Patch_ChangesSuppliedFieldsIncludingTheAccessKey()
     {
         await using var host = new ApiTestHost();
         using var client = host.CreateClient();
@@ -46,16 +47,13 @@ public sealed class DynamicSettingsApiTests
 
         using var saved = await client.PatchAsync(SettingsPath, patch);
         Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
-        var json = await client.GetStringAsync(SettingsPath);
-        using var document = JsonDocument.Parse(json);
-        var settings = document.RootElement.GetProperty("messageBird");
+        var settings = (await client.GetFromJsonAsync<JsonElement>(SettingsPath)).GetProperty("messageBird");
 
+        Assert.Equal(testKey, settings.GetProperty("accessKey").GetString());
         Assert.Equal("TestSender", settings.GetProperty("originator").GetString());
         Assert.False(settings.GetProperty("retryOnTooManyRequests").GetBoolean());
         Assert.Equal(0, settings.GetProperty("maxRetryCount").GetInt32());
         Assert.Equal(50, settings.GetProperty("maxRecipientCount").GetInt32());
-        Assert.False(settings.TryGetProperty("accessKey", out _));
-        Assert.DoesNotContain(testKey, json, StringComparison.Ordinal);
     }
 
     [Theory]
