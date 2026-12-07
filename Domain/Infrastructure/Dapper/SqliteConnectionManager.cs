@@ -11,8 +11,17 @@ internal sealed class SqliteConnectionManager : IDbConnectionManager, IDisposabl
 {
     private const string ConnectionString = "Data Source=testforvexcash.db;Foreign Keys=True";
 
-    private readonly SqliteConnection _connection = new(ConnectionString);
+    private readonly SqliteConnection _connection;
     private readonly SemaphoreSlim _openLock = new(1, 1);
+
+    public SqliteConnectionManager() : this(ConnectionString)
+    {
+    }
+
+    internal SqliteConnectionManager(string connectionString)
+    {
+        _connection = new SqliteConnection(connectionString);
+    }
 
     /// <inheritdoc />
     public async Task<IDbConnection> GetConnectionAsync(CancellationToken cancellationToken)
