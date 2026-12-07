@@ -1,9 +1,15 @@
 using Api.Sms.Models;
 using Api.Tests.Infrastructure;
 using Domain.Sms.Domain.SmsSending.Enums;
+using Domain.Sms.Domain.SmsSending.Services;
+using Domain.Sms.Infrastracture.Services.SmsSenders.MessageBird;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using TestSupport;
 
 namespace Api.Tests.Sms;
 
@@ -111,6 +117,53 @@ public sealed class SmsApiTests
         using var response = await client.GetAsync($"{HistoryPath}{query}");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Send_WithMessageBirdHttpHandler_UsesTheLatestPatchedSettings()
+    {
+        using var handler = new RecordingHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.Created)
+        {
+            Content = new StringContent("""{"id":"provider-test-id"}"""),
+        });
+        await using var host = new ApiTestHost(configure: services =>
+        {
+            services.RemoveAll<ISmsSender>();
+            services.AddScoped<ISmsSender, MessageBirdSmsSender>();
+            services.AddHttpClient(MessageBirdIntegrationService.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        });
+        using var client = host.CreateClient();
+        await CreateCustomerAsync(client);
+        using var template = await client.PostAsJsonAsync("/api/sms-templates", new { alias = TemplateAlias, text = "Hello {customerName}." });
+        Assert.Equal(HttpStatusCode.Created, template.StatusCode);
+
+        await PatchSettingsAndSendAsync("first-test-key", "SenderOne");
+        await PatchSettingsAndSendAsync("second-test-key", "SenderTwo");
+
+        Assert.Collection(handler.RequestList,
+            first => AssertMessage(first, "first-test-key", "SenderOne"),
+            second => AssertMessage(second, "second-test-key", "SenderTwo"));
+
+        async Task PatchSettingsAndSendAsync(string accessKey, string originator)
+        {
+            using var body = JsonContent.Create(new { messageBird = new { accessKey, originator } },
+                new MediaTypeHeaderValue("application/merge-patch+json"));
+            using var update = await client.PatchAsync("/api/dynamic-settings", body);
+            Assert.Equal(HttpStatusCode.NoContent, update.StatusCode);
+
+            using var send = await client.PostAsJsonAsync(SendPath, new { creditNumber = CreditNumber, templateAlias = TemplateAlias });
+            Assert.Equal(HttpStatusCode.OK, send.StatusCode);
+            var result = Assert.IsType<SendSmsResponse>(await send.Content.ReadFromJsonAsync<SendSmsResponse>());
+            Assert.True(result.IsSent);
+        }
+
+        static void AssertMessage(RecordedHttpRequest request, string accessKey, string originator)
+        {
+            using var json = JsonDocument.Parse(Assert.IsType<string>(request.Body));
+            Assert.Equal($"AccessKey {accessKey}", request.Authorization);
+            Assert.Equal(originator, json.RootElement.GetProperty("originator").GetString());
+            Assert.Equal("Hello Anna.", json.RootElement.GetProperty("body").GetString());
+        }
     }
 
     private static async Task CreateCustomerAsync(HttpClient client)

@@ -14,5 +14,6 @@
     <Using Include="Xunit" />
     <Compile Include="$(MSBuildThisFileDirectory)TemporaryDatabase.cs" Link="Infrastructure/TemporaryDatabase.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)StubSmsSender.cs" Link="Infrastructure/StubSmsSender.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)RecordingHttpHandler.cs" Link="Infrastructure/RecordingHttpHandler.cs" />
   </ItemGroup>
 </Project>
